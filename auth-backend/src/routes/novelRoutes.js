@@ -1,41 +1,69 @@
-const express = require('express');
+const express = require("express");
+const Novel = require("../models/Novel");
 const router = express.Router();
 
-// Dữ liệu mẫu (có thể thay bằng MongoDB sau)
-const novels = [
-  {
-    id: 1,
-    title: 'Đại Chúa Tể',
-    cover: 'https://i.imgur.com/novel1.jpg',
-    chapters: 256,
-    description: 'Thiếu niên bước lên đỉnh cao vũ trụ.'
-  },
-  {
-    id: 2,
-    title: 'Đấu Phá Thương Khung',
-    cover: 'https://i.imgur.com/novel2.jpg',
-    chapters: 1640,
-    description: 'Hành trình Tiêu Viêm lật ngược vận mệnh.'
-  },
-  {
-    id: 3,
-    title: 'Thần Mộ',
-    cover: 'https://i.imgur.com/novel3.jpg',
-    chapters: 800,
-    description: 'Ngôi mộ thần bí, bí ẩn vượt thời không.'
-  }
-];
+// API lấy danh sách tiểu thuyết có tìm kiếm + lọc
+router.get("/", async (req, res) => {
+  try {
+    const { search = "", author = "", genre = "", page = 1, limit = 8 } = req.query;
 
-// API: Lấy danh sách truyện
-router.get('/', (req, res) => {
-  res.json(novels);
+    let query = {};
+
+    // Nếu có từ khóa search => tìm theo title, author, genre
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { author: { $regex: search, $options: "i" } },
+        { genre: { $regex: search, $options: "i" } }
+      ];
+    }
+
+    // Nếu lọc theo tác giả
+    if (author) {
+      query.author = { $regex: author, $options: "i" };
+    }
+
+    // Nếu lọc theo thể loại
+    if (genre) {
+      query.genre = { $regex: genre, $options: "i" };
+    }
+
+    const total = await Novel.countDocuments(query);
+
+    const novels = await Novel.find(query)
+      .skip((page - 1) * limit)
+      .limit(parseInt(limit))
+      .sort({ createdAt: -1 });
+
+    res.json({
+      novels,
+      total,
+      totalPages: Math.ceil(total / limit),
+      currentPage: parseInt(page),
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
-// API: Lấy chi tiết truyện theo ID
-router.get('/:id', (req, res) => {
-  const novel = novels.find(n => n.id === parseInt(req.params.id));
-  if (!novel) return res.status(404).json({ message: 'Novel not found' });
-  res.json(novel);
+// API lấy danh sách tác giả duy nhất
+router.get("/authors", async (req, res) => {
+  try {
+    const authors = await Novel.distinct("author");
+    res.json(authors);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// API lấy danh sách thể loại duy nhất
+router.get("/genres", async (req, res) => {
+  try {
+    const genres = await Novel.distinct("genre");
+    res.json(genres);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 module.exports = router;

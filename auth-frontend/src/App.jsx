@@ -3,7 +3,7 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
-import Home from "./pages/Home"; 
+import Home from "./pages/Home";
 
 function App() {
   return (
@@ -12,7 +12,7 @@ function App() {
         <Link to="/login">Login</Link>
         <Link to="/register">Register</Link>
         <Link to="/forgot">Forgot</Link>
-        <Link to="/home">Home</Link> 
+        <Link to="/home">Home</Link>
       </nav>
 
       <Routes>

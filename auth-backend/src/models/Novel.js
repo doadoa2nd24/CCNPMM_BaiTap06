@@ -1,17 +1,17 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const novelSchema = new mongoose.Schema({
-  title: { type: String, required: true },
-  author: { type: String, required: true },
-  description: { type: String },
-  coverImage: { type: String }, // URL ảnh bìa
-  chapters: [
-    {
-      title: String,
-      content: String,
-      createdAt: { type: Date, default: Date.now }
-    }
-  ]
-}, { timestamps: true });
+const novelSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    author: { type: String, required: true, trim: true },
+    genre: { type: String, required: true, trim: true }, 
+    coverImage: { type: String, default: "" },
+    chapters: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
 
-module.exports = mongoose.model('Novel', novelSchema);
+// cho phép tìm kiếm nhanh theo tiêu đề, tác giả, thể loại
+novelSchema.index({ title: "text", author: "text", genre: "text" });
+
+module.exports = mongoose.model("Novel", novelSchema);

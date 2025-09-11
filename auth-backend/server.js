@@ -3,7 +3,7 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const connectDB = require('./src/config/db');
 const authRoutes = require('./src/routes/authRoutes');
-const novelRoutes = require('./src/routes/novelRoutes'); // THÊM ROUTE MỚI
+const novelRoutes = require('./src/routes/novelRoutes'); 
 
 dotenv.config();
 
